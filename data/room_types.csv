@@ -1,0 +1,7 @@
+room_type_id,room_type_name,bed_configuration,max_occupancy,room_size_sqm,base_rack_rate_gbp
+RM-STD,Standard Double,1 Queen Bed,2,24,145.0
+RM-TWN,Superior Twin,2 Twin Beds,2,26,155.0
+RM-DLX,Deluxe King,1 King Bed,2,32,195.0
+RM-FAM,Family Studio,1 King + Sofa Bed,4,42,240.0
+RM-EXC,Executive Club Room,1 King Bed,2,38,275.0
+RM-STE,Signature Suite,1 Super King + Lounge,3,62,420.0

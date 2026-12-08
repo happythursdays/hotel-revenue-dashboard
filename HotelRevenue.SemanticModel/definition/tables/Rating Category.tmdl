@@ -1,0 +1,28 @@
+table 'Rating Category'
+	lineageTag: ede23636-c87b-4085-bd75-234c0419332f
+
+	column Category
+		dataType: string
+		lineageTag: 50e2db90-bb0b-44b9-b8aa-f607fee58fc3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Category]
+		sortByColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 04a2de18-895a-49c3-a1d6-01f914ad8702
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Rating Category' = calculated
+		mode: import
+		source = DATATABLE("Category", STRING, "Sort", INTEGER, {{"Cleanliness", 1}, {"Staff service", 2}, {"Room comfort", 3}, {"Value for money", 4}})
+

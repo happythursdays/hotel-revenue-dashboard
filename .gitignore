@@ -1,0 +1,10 @@
+# Power BI local files (machine-specific, rebuilt on open)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# The .pbix goes up as a GitHub Release, not in the repo
+*.pbix
+
+# Windows clutter
+Thumbs.db
+desktop.ini

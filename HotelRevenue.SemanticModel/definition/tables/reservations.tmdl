@@ -1,0 +1,230 @@
+table reservations
+	lineageTag: 3834f857-7bd6-4f45-8590-7b85bffe7b0c
+
+	column reservation_id
+		dataType: string
+		lineageTag: b6a9b437-90ee-4e93-ac61-292d662425f4
+		summarizeBy: none
+		sourceColumn: reservation_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: string
+		lineageTag: 8acc2906-2647-4e15-9908-9506be1ddfd5
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column guest_id
+		dataType: string
+		lineageTag: 47160770-8526-46af-9a5e-8f82bcbda6e9
+		summarizeBy: none
+		sourceColumn: guest_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type_id
+		dataType: string
+		lineageTag: 728eb878-0ffa-4b1e-a480-694bd9563759
+		summarizeBy: none
+		sourceColumn: room_type_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column booking_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7dcf3052-711f-44e6-b6fc-08ec0516035b
+		summarizeBy: none
+		sourceColumn: booking_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column checkin_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 43d27611-4445-47cc-a4eb-ceacd85419a5
+		summarizeBy: none
+		sourceColumn: checkin_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column checkout_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 458bd18e-f1f2-4f73-adf0-b344e2a245b5
+		summarizeBy: none
+		sourceColumn: checkout_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column lead_time_days
+		dataType: int64
+		formatString: 0
+		lineageTag: a768e72b-51da-4113-a955-36b6215c2b27
+		summarizeBy: sum
+		sourceColumn: lead_time_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column nights_stayed
+		dataType: int64
+		formatString: 0
+		lineageTag: 68bd7b99-2eaf-40b5-b0dd-aae674158a74
+		summarizeBy: sum
+		sourceColumn: nights_stayed
+
+		annotation SummarizationSetBy = Automatic
+
+	column adults
+		dataType: int64
+		formatString: 0
+		lineageTag: eaaf1dd9-ebee-402d-ac0f-32078daae06b
+		summarizeBy: sum
+		sourceColumn: adults
+
+		annotation SummarizationSetBy = Automatic
+
+	column children
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e719212-53c6-4c6e-80dd-e1bc2c880a15
+		summarizeBy: sum
+		sourceColumn: children
+
+		annotation SummarizationSetBy = Automatic
+
+	column booking_channel
+		dataType: string
+		lineageTag: 86ac15bf-f3ea-493e-929a-ea212e768034
+		summarizeBy: none
+		sourceColumn: booking_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_segment
+		dataType: string
+		lineageTag: a25f4a98-52b9-4a2b-a2ff-eb6442680217
+		summarizeBy: none
+		sourceColumn: market_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column rate_plan_code
+		dataType: string
+		lineageTag: 0961e05d-2102-4ae9-a34d-c280dfa6003e
+		summarizeBy: none
+		sourceColumn: rate_plan_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column booking_status
+		dataType: string
+		lineageTag: 55e6bd6c-052d-45c8-a095-c5fbc9f00f49
+		summarizeBy: none
+		sourceColumn: booking_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancellation_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6111ab89-fd4e-4135-ba8a-aa9e02684f1e
+		summarizeBy: none
+		sourceColumn: cancellation_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column adr_gbp
+		dataType: double
+		lineageTag: 76f42776-e1ea-48d8-97ae-7a5fc2d11c5a
+		summarizeBy: sum
+		sourceColumn: adr_gbp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_room_revenue_gbp
+		dataType: double
+		lineageTag: 69e41a9c-3811-4cf6-ad35-5aa3e5d3a3af
+		summarizeBy: sum
+		sourceColumn: gross_room_revenue_gbp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column channel_commission_gbp
+		dataType: double
+		lineageTag: 76d52356-d920-4c16-b2b8-c012d945161b
+		summarizeBy: sum
+		sourceColumn: channel_commission_gbp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_room_revenue_gbp
+		dataType: double
+		lineageTag: a2b831bd-d0cd-415c-8d56-92101b407793
+		summarizeBy: sum
+		sourceColumn: net_room_revenue_gbp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Lead Time Band' =
+			SWITCH (
+			    TRUE (),
+			    reservations[lead_time_days] <= 7, "0–7 days",
+			    reservations[lead_time_days] <= 30, "8–30 days",
+			    reservations[lead_time_days] <= 90, "31–90 days",
+			    "90+ days"
+			)
+		dataType: string
+		lineageTag: 4d1e5757-c27c-4fdf-a164-b15ff91d9c8c
+		summarizeBy: none
+		sortByColumn: 'Lead Time Band Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Time Band Sort' =
+			SWITCH (
+			    TRUE (),
+			    reservations[lead_time_days] <= 7, 1,
+			    reservations[lead_time_days] <= 30, 2,
+			    reservations[lead_time_days] <= 90, 3,
+			    4
+			)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 033f3d08-6b8f-4de3-970c-4e514b338e66
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition reservations = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "reservations.csv"),[Delimiter=",", Columns=20, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"reservation_id", type text}, {"property_id", type text}, {"guest_id", type text}, {"room_type_id", type text}, {"booking_date", type date}, {"checkin_date", type date}, {"checkout_date", type date}, {"lead_time_days", Int64.Type}, {"nights_stayed", Int64.Type}, {"adults", Int64.Type}, {"children", Int64.Type}, {"booking_channel", type text}, {"market_segment", type text}, {"rate_plan_code", type text}, {"booking_status", type text}, {"cancellation_date", type date}, {"adr_gbp", type number}, {"gross_room_revenue_gbp", type number}, {"channel_commission_gbp", type number}, {"net_room_revenue_gbp", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,677 @@
+table _Measures
+	lineageTag: 5e5110e8-44c0-4f2f-b64d-8ed286294d99
+
+	/// Gross room revenue from completed stays (Checked-Out only).
+	measure 'Room Revenue' = CALCULATE(SUM(reservations[gross_room_revenue_gbp]), reservations[booking_status] = "Checked-Out")
+		formatString: £#,0
+		displayFolder: Revenue
+		lineageTag: 7b026fa6-18dc-4b31-8a86-9a1f10eaee1c
+
+	/// Room revenue after OTA/GDS commission.
+	measure 'Net Room Revenue' = CALCULATE(SUM(reservations[net_room_revenue_gbp]), reservations[booking_status] = "Checked-Out")
+		formatString: £#,0
+		displayFolder: Revenue
+		lineageTag: bf1cfcf4-aa24-4b2d-8442-3a5a3c239a97
+
+	/// Commission paid to booking channels on completed stays.
+	measure 'Commission Paid' = CALCULATE(SUM(reservations[channel_commission_gbp]), reservations[booking_status] = "Checked-Out")
+		formatString: £#,0
+		displayFolder: Revenue
+		lineageTag: c5d3456d-8ee3-45c9-9e74-279034952cca
+
+	/// Commission as a share of room revenue.
+	measure 'Commission %' = DIVIDE([Commission Paid], [Room Revenue])
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: 84866c7f-ea2a-42b3-b50f-b4cd537856f9
+
+	/// Non-room spend: F&B, spa, transport, upsells.
+	measure 'Ancillary Revenue' = SUM(ancillary_spend[amount_gbp])
+		formatString: £#,0
+		displayFolder: Revenue
+		lineageTag: 8c8782b6-0aab-4f97-8132-82f82ce2b2f1
+
+	/// Room plus ancillary revenue.
+	measure 'Total Revenue' = [Room Revenue] + [Ancillary Revenue]
+		formatString: £#,0
+		displayFolder: Revenue
+		lineageTag: f8664017-9640-483d-8325-37b05a332334
+
+	/// Average non-room spend per completed stay.
+	measure 'Ancillary per Stay' = DIVIDE([Ancillary Revenue], [Stays])
+		formatString: £#,0.00
+		displayFolder: Revenue
+		lineageTag: bcb5e451-ef0b-43f5-bb4f-dd928d8c6a8f
+
+	/// All reservations, including cancelled and no-show.
+	measure Bookings = COUNTROWS(reservations)
+		formatString: #,0
+		displayFolder: Demand
+		lineageTag: 2b127a11-c6ba-40d5-b3cc-ea8c35c56284
+
+	/// Completed stays (Checked-Out).
+	measure Stays = CALCULATE(COUNTROWS(reservations), reservations[booking_status] = "Checked-Out")
+		formatString: #,0
+		displayFolder: Demand
+		lineageTag: 6bc87eee-be69-4394-91a0-1f63e987a5e1
+
+	/// Room nights sold on completed stays.
+	measure 'Room Nights' = CALCULATE(SUM(reservations[nights_stayed]), reservations[booking_status] = "Checked-Out")
+		formatString: #,0
+		displayFolder: Demand
+		lineageTag: 1bfc0aac-cb52-4f1d-8591-69c29e5bd99c
+
+	/// Average daily rate: room revenue per room night sold.
+	measure ADR = DIVIDE([Room Revenue], [Room Nights])
+		formatString: £#,0
+		displayFolder: Demand
+		lineageTag: d1adda57-046e-4ed5-a557-e56cf3afc41b
+
+	/// Average nights per completed stay.
+	measure 'Avg Length of Stay' = DIVIDE([Room Nights], [Stays])
+		formatString: 0.0
+		displayFolder: Demand
+		lineageTag: 5ac0f452-e63d-4a68-b6b4-73d8a8135562
+
+	/// Average days between booking and check-in.
+	measure 'Avg Lead Time' = AVERAGE(reservations[lead_time_days])
+		formatString: 0
+		displayFolder: Demand
+		lineageTag: 917e84ed-8373-4523-884c-58b236f5bb50
+
+	/// Share of bookings that were cancelled.
+	measure 'Cancellation Rate' = DIVIDE(CALCULATE(COUNTROWS(reservations), reservations[booking_status] = "Cancelled"), [Bookings])
+		formatString: 0.0%
+		displayFolder: Demand
+		lineageTag: 052f5969-3905-49e9-9a4e-0417c2f8444d
+
+	/// Share of bookings that did not arrive.
+	measure 'No-Show Rate' = DIVIDE(CALCULATE(COUNTROWS(reservations), reservations[booking_status] = "No-Show"), [Bookings])
+		formatString: 0.0%
+		displayFolder: Demand
+		lineageTag: c8298fe3-ebbd-4bba-b63b-a91555a9209d
+
+	/// Share of bookings made without an OTA or GDS.
+	measure 'Direct Share' = DIVIDE(CALCULATE([Bookings], reservations[booking_channel] IN {"Direct Website", "Loyalty Mobile App", "Phone / Walk-In"}), [Bookings])
+		formatString: 0.0%
+		displayFolder: Demand
+		lineageTag: 7e79cbb3-4a20-4709-a85e-673aa19d7580
+
+	/// Post-stay surveys received.
+	measure Reviews = COUNTROWS(guest_reviews)
+		formatString: #,0
+		displayFolder: Guests
+		lineageTag: 6a7cd2a0-ab2b-4f44-aafc-6c971ad6232e
+
+	/// Average overall rating out of 5.
+	measure 'Avg Guest Rating' = AVERAGE(guest_reviews[overall_rating])
+		formatString: 0.00
+		displayFolder: Guests
+		lineageTag: 1e698a17-b0f7-43aa-8cb7-6bc655080a30
+
+	/// Net Promoter Score: % promoters (9-10) minus % detractors (0-6).
+	measure 'Guest NPS' =
+			VAR Total = [Reviews]
+			VAR Promoters = CALCULATE(COUNTROWS(guest_reviews), guest_reviews[nps_score] >= 9)
+			VAR Detractors = CALCULATE(COUNTROWS(guest_reviews), guest_reviews[nps_score] <= 6)
+			RETURN DIVIDE(Promoters - Detractors, Total) * 100
+		formatString: +0;-0;0
+		displayFolder: Guests
+		lineageTag: 90425e26-30d6-4677-a9b7-a40bae710f6b
+
+	/// Average cleanliness score out of 5.
+	measure 'Cleanliness Rating' = AVERAGE(guest_reviews[cleanliness_rating])
+		formatString: 0.00
+		displayFolder: Guests
+		lineageTag: 344f6149-985c-4cd2-80d4-9a43cb68eb08
+
+	/// Average staff service score out of 5.
+	measure 'Staff Service Rating' = AVERAGE(guest_reviews[staff_service_rating])
+		formatString: 0.00
+		displayFolder: Guests
+		lineageTag: 6e40395c-9ad7-41f2-90b1-2290856d9834
+
+	/// Average room comfort score out of 5.
+	measure 'Room Comfort Rating' = AVERAGE(guest_reviews[room_comfort_rating])
+		formatString: 0.00
+		displayFolder: Guests
+		lineageTag: 3d2b59b2-3984-4090-89b7-445d466b8c71
+
+	/// Average value for money score out of 5.
+	measure 'Value for Money Rating' = AVERAGE(guest_reviews[value_for_money_rating])
+		formatString: 0.00
+		displayFolder: Guests
+		lineageTag: f7d83a74-4d9e-42e0-af36-30409bcc10e0
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Room Revenue YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Room Revenue], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Room Revenue], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN DIVIDE(vCur - vPrev, vPrev)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: vs Prior Year
+		lineageTag: e3784c74-4f81-4a85-b9d2-904f4be3c2a5
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Room Nights YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Room Nights], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Room Nights], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN DIVIDE(vCur - vPrev, vPrev)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: vs Prior Year
+		lineageTag: b2b321c9-9f8c-4679-abd8-a2ebb8d662b5
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'ADR YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([ADR], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([ADR], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN DIVIDE(vCur - vPrev, vPrev)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: vs Prior Year
+		lineageTag: c277e07c-d271-439d-92c3-04790f843b3d
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Ancillary Revenue YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Ancillary Revenue], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Ancillary Revenue], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN DIVIDE(vCur - vPrev, vPrev)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: vs Prior Year
+		lineageTag: c7d2fbb5-a3b2-4d01-9dd4-dd6bb988adcb
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Commission Paid YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Commission Paid], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Commission Paid], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN DIVIDE(vCur - vPrev, vPrev)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: vs Prior Year
+		lineageTag: 7c15fd8b-322c-4a8b-8345-e595625ec5e7
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Avg Length of Stay YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Avg Length of Stay], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Avg Length of Stay], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN DIVIDE(vCur - vPrev, vPrev)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: vs Prior Year
+		lineageTag: 17042a50-f17e-489b-aa93-6c76f17a1e0e
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Avg Lead Time YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Avg Lead Time], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Avg Lead Time], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN DIVIDE(vCur - vPrev, vPrev)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: vs Prior Year
+		lineageTag: c28cae39-a11d-496e-97a7-62791b0f297d
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Cancellation Rate YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Cancellation Rate], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Cancellation Rate], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN (vCur - vPrev) * 100
+		formatString: +0.0 \p\t\s;-0.0 \p\t\s;0.0 \p\t\s
+		displayFolder: vs Prior Year
+		lineageTag: ee313220-5520-4bd8-9e79-6e32cbd34f39
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'No-Show Rate YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([No-Show Rate], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([No-Show Rate], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN (vCur - vPrev) * 100
+		formatString: +0.0 \p\t\s;-0.0 \p\t\s;0.0 \p\t\s
+		displayFolder: vs Prior Year
+		lineageTag: f93c7ad9-28e3-40fc-a2ca-49d64f431bb8
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Direct Share YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Direct Share], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Direct Share], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN (vCur - vPrev) * 100
+		formatString: +0.0 \p\t\s;-0.0 \p\t\s;0.0 \p\t\s
+		displayFolder: vs Prior Year
+		lineageTag: 55f8014f-023f-4bd5-a6b7-2e8db1018e11
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Avg Guest Rating YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Avg Guest Rating], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Avg Guest Rating], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN vCur - vPrev
+		formatString: +0.00;-0.00;0.00
+		displayFolder: vs Prior Year
+		lineageTag: 0d1a1311-a51b-4356-9a18-0f2d33b3e5fd
+
+	/// Year to date (Jan to the last check-in date) vs the same dates a year earlier. Ignores the Year filter; respects Hotel.
+	measure 'Guest NPS YoY' =
+			VAR vLastCheckin = CALCULATE(MAX(reservations[checkin_date]), ALL(reservations), ALL('Date'))
+			VAR vCurStart = DATE(YEAR(vLastCheckin), 1, 1)
+			VAR vPrevStart = DATE(YEAR(vLastCheckin) - 1, 1, 1)
+			VAR vPrevEnd = DATE(YEAR(vLastCheckin) - 1, MONTH(vLastCheckin), DAY(vLastCheckin))
+			VAR vCur = CALCULATE([Guest NPS], 'Date'[Date] >= vCurStart && 'Date'[Date] <= vLastCheckin)
+			VAR vPrev = CALCULATE([Guest NPS], 'Date'[Date] >= vPrevStart && 'Date'[Date] <= vPrevEnd)
+			RETURN vCur - vPrev
+		formatString: +0.0 \p\t\s;-0.0 \p\t\s;0.0 \p\t\s
+		displayFolder: vs Prior Year
+		lineageTag: 098a87b1-eb06-4884-b5b4-871c6264c8f0
+
+	/// Revenue by stream (rooms or an ancillary department), for the revenue mix donut.
+	measure 'Stream Revenue' =
+			VAR s = SELECTEDVALUE('Revenue Stream'[Stream])
+			RETURN
+			    IF (
+			        s = "Rooms",
+			        [Room Revenue],
+			        [Ancillary Revenue]
+			    )
+		formatString: £#,0
+		displayFolder: Revenue
+		lineageTag: 9fd18be0-b0ba-4e31-a980-e071c45b177b
+
+	/// Share of bookings in the current lead time band.
+	measure 'Booking Share' = DIVIDE([Bookings], CALCULATE([Bookings], REMOVEFILTERS(reservations[Lead Time Band], reservations[Lead Time Band Sort])))
+		formatString: 0%
+		displayFolder: Demand
+		lineageTag: 09c7f645-53e8-43fa-98ac-1e8165f861d9
+
+	/// Average score for the current rating category.
+	measure 'Category Rating' =
+			SWITCH (
+			    SELECTEDVALUE('Rating Category'[Category]),
+			    "Cleanliness", [Cleanliness Rating],
+			    "Staff service", [Staff Service Rating],
+			    "Room comfort", [Room Comfort Rating],
+			    "Value for money", [Value for Money Rating]
+			)
+		formatString: 0.00
+		displayFolder: Guests
+		lineageTag: d84ed268-bf1a-4218-97b5-6693cfcd3a11
+
+	/// Arrow + change for the Room Revenue KPI card.
+	measure 'Room Revenue YoY Label' =
+			VAR d = [Room Revenue YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0%") & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: 9aebf448-90de-430a-a7b3-f7e1b36fc467
+
+	/// Green when the Room Revenue change is good, red when it is bad.
+	measure 'Room Revenue YoY Color' =
+			VAR d = [Room Revenue YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: 154993ba-95ae-4e36-ab57-f199bc192cab
+
+	/// Arrow + change for the Room Nights KPI card.
+	measure 'Room Nights YoY Label' =
+			VAR d = [Room Nights YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0%") & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: 9ce1788e-0064-403e-a046-c6e0c2d1f688
+
+	/// Green when the Room Nights change is good, red when it is bad.
+	measure 'Room Nights YoY Color' =
+			VAR d = [Room Nights YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: 7bee873f-b23a-406f-9774-4b7534be9a89
+
+	/// Arrow + change for the ADR KPI card.
+	measure 'ADR YoY Label' =
+			VAR d = [ADR YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0%") & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: fbe5cd86-5222-4d7f-bd7d-671e3f0de603
+
+	/// Green when the ADR change is good, red when it is bad.
+	measure 'ADR YoY Color' =
+			VAR d = [ADR YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: a7ea293e-3d6a-4dfd-9f39-9e587fa8cbaf
+
+	/// Arrow + change for the Ancillary Revenue KPI card.
+	measure 'Ancillary Revenue YoY Label' =
+			VAR d = [Ancillary Revenue YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0%") & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: e77717c3-4c6e-44c1-85fd-282cbdac50cc
+
+	/// Green when the Ancillary Revenue change is good, red when it is bad.
+	measure 'Ancillary Revenue YoY Color' =
+			VAR d = [Ancillary Revenue YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: c18e1119-a795-477d-8c95-e395f2085dec
+
+	/// Arrow + change for the Commission Paid KPI card.
+	measure 'Commission Paid YoY Label' =
+			VAR d = [Commission Paid YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0%") & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: f68a61b7-a9ae-4304-b651-8a59f2a51eac
+
+	/// Green when the Commission Paid change is good, red when it is bad.
+	measure 'Commission Paid YoY Color' =
+			VAR d = [Commission Paid YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: 7471402a-7342-4cf9-b796-4c18c9ccf02d
+
+	/// Arrow + change for the Avg Length of Stay KPI card.
+	measure 'Avg Length of Stay YoY Label' =
+			VAR d = [Avg Length of Stay YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0%") & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: 562edb9f-0454-4737-8fe0-5ef7f1e4fb3b
+
+	/// Green when the Avg Length of Stay change is good, red when it is bad.
+	measure 'Avg Length of Stay YoY Color' =
+			VAR d = [Avg Length of Stay YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: 1d78fb47-82c1-4e39-ada8-c1c69727729c
+
+	/// Arrow + change for the Avg Lead Time KPI card.
+	measure 'Avg Lead Time YoY Label' =
+			VAR d = [Avg Lead Time YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0%") & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: 414bbae1-3e91-482d-abd9-90d02b60e387
+
+	/// Green when the Avg Lead Time change is good, red when it is bad.
+	measure 'Avg Lead Time YoY Color' =
+			VAR d = [Avg Lead Time YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: 9b102f5b-5101-4e62-9fa9-81facc288a76
+
+	/// Arrow + change for the Cancellation Rate KPI card.
+	measure 'Cancellation Rate YoY Label' =
+			VAR d = [Cancellation Rate YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0") & " pts" & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: f3823227-59b4-4015-a190-4022339445f1
+
+	/// Green when the Cancellation Rate change is good, red when it is bad.
+	measure 'Cancellation Rate YoY Color' =
+			VAR d = [Cancellation Rate YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: fb9d60ce-a4b2-4c88-b1bc-6052bd16a49c
+
+	/// Arrow + change for the No-Show Rate KPI card.
+	measure 'No-Show Rate YoY Label' =
+			VAR d = [No-Show Rate YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0") & " pts" & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: c397e0cb-4435-465a-8b38-46a701d4a978
+
+	/// Green when the No-Show Rate change is good, red when it is bad.
+	measure 'No-Show Rate YoY Color' =
+			VAR d = [No-Show Rate YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: 141bd2ea-b94b-4107-a944-a52683bc171c
+
+	/// Arrow + change for the Direct Share KPI card.
+	measure 'Direct Share YoY Label' =
+			VAR d = [Direct Share YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0") & " pts" & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: f186c609-731b-4fa5-9a41-148edb30ad97
+
+	/// Green when the Direct Share change is good, red when it is bad.
+	measure 'Direct Share YoY Color' =
+			VAR d = [Direct Share YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: e8d5777d-1837-47ce-adf4-fe0327915689
+
+	/// Arrow + change for the Avg Guest Rating KPI card.
+	measure 'Avg Guest Rating YoY Label' =
+			VAR d = [Avg Guest Rating YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.00") & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: 3e3ebb19-0613-46fd-8638-576a92a086e6
+
+	/// Green when the Avg Guest Rating change is good, red when it is bad.
+	measure 'Avg Guest Rating YoY Color' =
+			VAR d = [Avg Guest Rating YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: 21121574-9d7a-42cf-86a6-7f50bc75a6d5
+
+	/// Arrow + change for the Guest NPS KPI card.
+	measure 'Guest NPS YoY Label' =
+			VAR d = [Guest NPS YoY]
+			RETURN
+			    IF (
+			        ISBLANK(d),
+			        BLANK(),
+			        IF(d >= 0, "▲ ", "▼ ") & FORMAT(ABS(d), "0.0") & " pts" & " vs PY"
+			    )
+		displayFolder: KPI Labels
+		lineageTag: 886e1282-969a-4e89-b141-41065aeb7521
+
+	/// Green when the Guest NPS change is good, red when it is bad.
+	measure 'Guest NPS YoY Color' =
+			VAR d = [Guest NPS YoY]
+			RETURN IF(d >= 0, "#2E7D4F", "#C2412D")
+		displayFolder: KPI Labels
+		lineageTag: 711c8043-1cdc-4fa9-aa5d-49b743077cc3
+
+	/// Hotel with the most room revenue.
+	measure 'Top Hotel' = MAXX(TOPN(1, FILTER(VALUES('properties'[Hotel]), NOT ISBLANK([Room Revenue])), [Room Revenue], DESC), 'properties'[Hotel])
+		displayFolder: Insights
+		lineageTag: b4e79732-0051-4464-9a4f-c6a8659f7f27
+
+	measure 'Top Hotel Detail' =
+			VAR h = [Top Hotel]
+			VAR rev = CALCULATE([Room Revenue], 'properties'[Hotel] = h)
+			RETURN "£" & FORMAT(rev / 1000, "#,0") & "K · " & FORMAT(DIVIDE(rev, [Room Revenue]), "0%") & " of room revenue"
+		displayFolder: Insights
+		lineageTag: ce299a35-ef8d-46a8-9c15-559b383fe6d1
+
+	/// Month with the most room revenue.
+	measure 'Peak Month' = MAXX(TOPN(1, FILTER(VALUES('Date'[Month Year]), NOT ISBLANK([Room Revenue])), [Room Revenue], DESC), 'Date'[Month Year])
+		displayFolder: Insights
+		lineageTag: c3ae5814-4df9-4a51-b03f-78bfab0b41b6
+
+	measure 'Peak Month Detail' =
+			VAR mth = [Peak Month]
+			VAR rev = CALCULATE([Room Revenue], 'Date'[Month Year] = mth)
+			RETURN "£" & FORMAT(rev / 1000, "#,0") & "K room revenue, the best month"
+		displayFolder: Insights
+		lineageTag: 8af05c03-c4f0-4b10-b260-1162ba40f524
+
+	/// Hotel with the highest ADR.
+	measure 'Highest ADR Hotel' = MAXX(TOPN(1, FILTER(VALUES('properties'[Hotel]), NOT ISBLANK([ADR])), [ADR], DESC), 'properties'[Hotel])
+		displayFolder: Insights
+		lineageTag: b4f3e235-a738-4263-b011-37c751f5fe50
+
+	measure 'Highest ADR Hotel Detail' =
+			VAR h = [Highest ADR Hotel]
+			RETURN FORMAT(CALCULATE([ADR], 'properties'[Hotel] = h), "£#,0") & " a night vs " & FORMAT([ADR], "£#,0") & " overall"
+		displayFolder: Insights
+		lineageTag: e9ded297-c938-40c0-9d54-326766af402c
+
+	/// Room type with the highest ADR.
+	measure 'Top Room Type' = MAXX(TOPN(1, FILTER(VALUES(room_types[room_type_name]), NOT ISBLANK([ADR])), [ADR], DESC), room_types[room_type_name])
+		displayFolder: Insights
+		lineageTag: d0c17558-6fe5-44b1-a892-ebde1716d99c
+
+	measure 'Top Room Type Detail' =
+			VAR rt = [Top Room Type]
+			VAR topRate = CALCULATE([ADR], room_types[room_type_name] = rt)
+			VAR lowRate = MINX(FILTER(VALUES(room_types[room_type_name]), NOT ISBLANK([ADR])), [ADR])
+			RETURN FORMAT(topRate, "£#,0") & " a night vs " & FORMAT(lowRate, "£#,0") & " for the cheapest"
+		displayFolder: Insights
+		lineageTag: d7c242b0-40fb-4b02-9532-c56f39ebb796
+
+	/// Month with the highest ADR.
+	measure 'Peak ADR Month' = MAXX(TOPN(1, FILTER(VALUES('Date'[Month Year]), NOT ISBLANK([ADR])), [ADR], DESC), 'Date'[Month Year])
+		displayFolder: Insights
+		lineageTag: 71ec5da4-7c6b-44fc-a617-27dc3643a795
+
+	measure 'Peak ADR Month Detail' =
+			VAR mth = [Peak ADR Month]
+			RETURN "ADR " & FORMAT(CALCULATE([ADR], 'Date'[Month Year] = mth), "£#,0") & ", the priciest month"
+		displayFolder: Insights
+		lineageTag: 95448d6b-a5a6-458a-a9e4-c5adc1167891
+
+	measure 'Booked Within 30 Days' = FORMAT(DIVIDE(CALCULATE([Bookings], reservations[lead_time_days] <= 30), [Bookings]), "0%") & " within 30 days"
+		displayFolder: Insights
+		lineageTag: ba0c1f68-a190-47ab-adde-f625bdfaa992
+
+	measure 'Booking Window Detail' = FORMAT(DIVIDE(CALCULATE([Bookings], reservations[lead_time_days] > 90), [Bookings]), "0%") & " book more than 90 days ahead"
+		displayFolder: Insights
+		lineageTag: f3e937cf-dcf0-49ca-b21c-cb5fb312d6c8
+
+	/// Channel with the most commission paid.
+	measure 'Costliest Channel' = MAXX(TOPN(1, FILTER(VALUES(reservations[booking_channel]), NOT ISBLANK([Commission Paid])), [Commission Paid], DESC), reservations[booking_channel])
+		displayFolder: Insights
+		lineageTag: 0c8c2c5c-444d-4b36-982a-b89f89046259
+
+	measure 'Costliest Channel Detail' =
+			VAR c = [Costliest Channel]
+			VAR comm = CALCULATE([Commission Paid], reservations[booking_channel] = c)
+			RETURN "£" & FORMAT(comm / 1000, "#,0") & "K commission · " & FORMAT(DIVIDE(comm, [Commission Paid]), "0%") & " of total"
+		displayFolder: Insights
+		lineageTag: 6ab948b2-95ae-40b2-89eb-05efb9cf9eb7
+
+	/// Hotel with the highest NPS.
+	measure 'Best NPS Hotel' = MAXX(TOPN(1, FILTER(VALUES('properties'[Hotel]), NOT ISBLANK([Guest NPS])), [Guest NPS], DESC), 'properties'[Hotel])
+		displayFolder: Insights
+		lineageTag: 5cddf493-6ec9-4766-b934-8f34189e7c7b
+
+	measure 'Best NPS Hotel Detail' =
+			VAR h = [Best NPS Hotel]
+			RETURN "NPS " & FORMAT(CALCULATE([Guest NPS], 'properties'[Hotel] = h), "+0") & " · rating " & FORMAT(CALCULATE([Avg Guest Rating], 'properties'[Hotel] = h), "0.00")
+		displayFolder: Insights
+		lineageTag: 3b4a35c1-f8ee-4778-9e08-7dc7c1418bf5
+
+	/// Lowest-scoring rating category.
+	measure 'Weakest Rating' = MAXX(TOPN(1, FILTER(VALUES('Rating Category'[Category]), NOT ISBLANK([Category Rating])), [Category Rating], ASC), 'Rating Category'[Category])
+		displayFolder: Insights
+		lineageTag: 4610adde-3015-420e-b5df-c447febddd2e
+
+	measure 'Weakest Rating Detail' =
+			VAR c = [Weakest Rating]
+			RETURN FORMAT(CALCULATE([Category Rating], 'Rating Category'[Category] = c), "0.00") & " out of 5, the lowest score"
+		displayFolder: Insights
+		lineageTag: a99f1da0-4b56-4d87-aaca-408b5056f548
+
+	column Hidden
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1a87f229-522a-45b5-be0f-0dce63799b4d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Hidden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Hidden", 0)
+

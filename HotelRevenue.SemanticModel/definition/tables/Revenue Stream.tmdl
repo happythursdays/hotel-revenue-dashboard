@@ -1,0 +1,28 @@
+table 'Revenue Stream'
+	lineageTag: dfec61c3-6697-4ded-ab3a-cdf2d578ebdb
+
+	column Stream
+		dataType: string
+		lineageTag: 09d97080-ff7a-4893-977c-594821698d64
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Stream]
+		sortByColumn: Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 31d063ca-3f5b-4651-858c-12f7fc6eaa8d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Revenue Stream' = calculated
+		mode: import
+		source = DATATABLE("Stream", STRING, "Sort", INTEGER, {{"Rooms", 1}, {"Ancillary (F&B, spa, upsells, parking)", 2}})
+

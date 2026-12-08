@@ -1,0 +1,67 @@
+table guests
+	lineageTag: 05c5d560-f612-4683-861c-165ad45eab5b
+
+	column guest_id
+		dataType: string
+		lineageTag: edbbba45-783b-4b37-b45d-3e6986a9be89
+		summarizeBy: none
+		sourceColumn: guest_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column guest_name
+		dataType: string
+		lineageTag: 69333c07-c086-4efe-acde-b1ecc640fd0f
+		summarizeBy: none
+		sourceColumn: guest_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column nationality
+		dataType: string
+		lineageTag: 02503685-9940-4063-8f76-6542017b52f8
+		summarizeBy: none
+		sourceColumn: nationality
+
+		annotation SummarizationSetBy = Automatic
+
+	column loyalty_tier
+		dataType: string
+		lineageTag: 2b660076-9771-47e8-a823-44524e1978ef
+		summarizeBy: none
+		sourceColumn: loyalty_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_corporate_account
+		dataType: string
+		lineageTag: 0bba012c-6052-4009-a9a8-9cb27158ae2a
+		summarizeBy: none
+		sourceColumn: is_corporate_account
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_since
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 200284c8-b33a-4bbc-8626-405619c732dd
+		summarizeBy: none
+		sourceColumn: member_since
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition guests = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "guests.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"guest_id", type text}, {"guest_name", type text}, {"nationality", type text}, {"loyalty_tier", type text}, {"is_corporate_account", type text}, {"member_since", type date}}),
+				    #"Filled Nationality" = Table.ReplaceValue(#"Changed Type", each [nationality], each if [nationality] = null or Text.Trim([nationality]) = "" then "Unknown" else [nationality], Replacer.ReplaceValue, {"nationality"})
+				in
+				    #"Filled Nationality"
+
+	annotation PBI_ResultType = Table
+

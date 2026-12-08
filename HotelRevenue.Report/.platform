@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "HotelRevenue"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "67c308fc-1cff-465f-bd15-907586bd1b81"
+  }
+}

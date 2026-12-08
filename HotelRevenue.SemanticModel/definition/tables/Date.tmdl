@@ -1,0 +1,80 @@
+table Date
+	lineageTag: 7b62a044-7e34-4db8-a721-cafe9618f2fa
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: d8acd9c2-f3db-40a8-ada4-1872db524c3b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = User
+
+	column Year = YEAR('Date'[Date])
+		dataType: int64
+		formatString: 0
+		lineageTag: 1151b883-1e52-4f51-881b-408ad9184459
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Number' = MONTH('Date'[Date])
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6347a5c8-1665-4212-aef3-f8a6ae915c08
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column Month = FORMAT('Date'[Date], "MMM")
+		dataType: string
+		lineageTag: fce093c2-1205-4aa3-ae60-53f5b8ccbc5a
+		summarizeBy: none
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Year Sort' = YEAR('Date'[Date]) * 100 + MONTH('Date'[Date])
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b1ee2dc2-95f6-44c8-be29-6ad61ce6f11c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Year' = FORMAT('Date'[Date], "MMM") & " '" & FORMAT('Date'[Date], "yy")
+		dataType: string
+		lineageTag: 00f80105-9281-4874-9070-ea24394d17c5
+		summarizeBy: none
+		sortByColumn: 'Month Year Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Weekday Number' = WEEKDAY('Date'[Date], 2)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 88a52304-7305-479f-97f8-0bbb1c249bd4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column Weekday = FORMAT('Date'[Date], "ddd")
+		dataType: string
+		lineageTag: dcb6283c-e270-460e-b50e-260384964e85
+		summarizeBy: none
+		sortByColumn: 'Weekday Number'
+
+		annotation SummarizationSetBy = User
+
+	partition Date = calculated
+		mode: import
+		source = CALENDAR(DATE(2025, 1, 1), DATE(2026, 12, 31))
+
+	annotation PBI_Id = date-table
+

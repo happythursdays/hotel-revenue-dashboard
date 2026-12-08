@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder","properties","room_types","guests","reservations","ancillary_spend","guest_reviews"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table properties
+ref table room_types
+ref table guests
+ref table reservations
+ref table ancillary_spend
+ref table guest_reviews
+ref table Date
+ref table _Measures
+ref table 'Revenue Stream'
+ref table 'Rating Category'
+
+ref cultureInfo en-US
+

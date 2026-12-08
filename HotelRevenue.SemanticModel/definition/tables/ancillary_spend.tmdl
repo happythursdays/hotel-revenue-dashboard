@@ -1,0 +1,84 @@
+table ancillary_spend
+	lineageTag: 567f3b82-a242-44b9-9d29-bcefc0bfa006
+
+	column folio_charge_id
+		dataType: string
+		lineageTag: 9b4e9c8a-7b60-4ae1-b381-545442af01b4
+		summarizeBy: none
+		sourceColumn: folio_charge_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column reservation_id
+		dataType: string
+		lineageTag: 3b21af68-21c7-4b6c-b92a-55828f339853
+		summarizeBy: none
+		sourceColumn: reservation_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: string
+		lineageTag: 510747ab-0be1-40be-b081-e30c9a4cad2d
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column guest_id
+		dataType: string
+		lineageTag: 56ed1355-08ac-4bb7-b5d5-dfb04ae3c4e8
+		summarizeBy: none
+		sourceColumn: guest_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column charge_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b44c9e43-a53b-4b7e-9608-c4cbc32568d0
+		summarizeBy: none
+		sourceColumn: charge_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column revenue_center
+		dataType: string
+		lineageTag: 72bd8195-96de-4c90-9bff-ddfabf1dff5d
+		summarizeBy: none
+		sourceColumn: revenue_center
+
+		annotation SummarizationSetBy = Automatic
+
+	column charge_description
+		dataType: string
+		lineageTag: 6e963e5c-3ebc-46d6-92e8-ce756ebb2329
+		summarizeBy: none
+		sourceColumn: charge_description
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount_gbp
+		dataType: double
+		lineageTag: a39cf6bd-27dd-4705-84ec-443afa708a7b
+		summarizeBy: sum
+		sourceColumn: amount_gbp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition ancillary_spend = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "ancillary_spend.csv"),[Delimiter=",", Columns=8, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"folio_charge_id", type text}, {"reservation_id", type text}, {"property_id", type text}, {"guest_id", type text}, {"charge_date", type date}, {"revenue_center", type text}, {"charge_description", type text}, {"amount_gbp", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,7 @@
+expression DataFolder = "C:\Users\Jamie\Documents\hotel-revenue-dashboard\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c207ad61-f717-4dec-8505-2803cb55f763
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,7 @@
+property_id,property_name,brand_tier,city,region,total_rooms,has_spa,has_conference_center,opened_year
+HTL-01,The Kensington Grand,Luxury,London,Greater London,185,Yes,Yes,2016
+HTL-02,Canary Wharf Executive Suites,Upper Upscale,London,Greater London,220,No,Yes,2019
+HTL-03,Deansgate Heritage Hotel,Upscale,Manchester,North West,160,Yes,Yes,2018
+HTL-04,Royal Mile Boutique Hotel,Luxury,Edinburgh,Scotland,110,Yes,No,2020
+HTL-05,Birmingham Central Inn,Midscale,Birmingham,West Midlands,195,No,Yes,2021
+HTL-06,Cotswolds Manor & Spa,Luxury Resort,Cheltenham,South West,85,Yes,No,2017

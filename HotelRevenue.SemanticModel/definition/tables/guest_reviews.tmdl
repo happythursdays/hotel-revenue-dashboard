@@ -1,0 +1,113 @@
+table guest_reviews
+	lineageTag: a9082606-5d6b-4e27-b7bc-34ac1365f7a5
+
+	column review_id
+		dataType: string
+		lineageTag: 9189e65d-db20-4d13-bda8-ac5605915e00
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column reservation_id
+		dataType: string
+		lineageTag: ce2db423-d10f-4660-b2f3-3c8738dfa5fa
+		summarizeBy: none
+		sourceColumn: reservation_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: string
+		lineageTag: 23a3edbd-0b57-4324-91c8-3055d6bd9006
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column guest_id
+		dataType: string
+		lineageTag: d7c4a639-beb5-43f1-a1f0-7e49dbd53064
+		summarizeBy: none
+		sourceColumn: guest_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column submitted_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4e93a4d7-a20e-48f0-b742-88e2b4cd2721
+		summarizeBy: none
+		sourceColumn: submitted_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cleanliness_rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ec247be-1d83-4ef9-a656-75da3187f0ed
+		summarizeBy: sum
+		sourceColumn: cleanliness_rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column staff_service_rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b302d28-de80-47b8-8cc4-f4dcbcd1add3
+		summarizeBy: sum
+		sourceColumn: staff_service_rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_comfort_rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 24fe651b-1d05-4f01-ad62-2707c92b6129
+		summarizeBy: sum
+		sourceColumn: room_comfort_rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column value_for_money_rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e46c336-bfa5-4a9b-81a5-41b9c5099a80
+		summarizeBy: sum
+		sourceColumn: value_for_money_rating
+
+		annotation SummarizationSetBy = Automatic
+
+	column overall_rating
+		dataType: double
+		lineageTag: a8373a7a-3193-420b-977b-a8c07d8e105c
+		summarizeBy: sum
+		sourceColumn: overall_rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nps_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 284e0b68-1bd0-4f43-abe5-37eef82806e8
+		summarizeBy: sum
+		sourceColumn: nps_score
+
+		annotation SummarizationSetBy = Automatic
+
+	partition guest_reviews = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "guest_reviews.csv"),[Delimiter=",", Columns=11, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"review_id", type text}, {"reservation_id", type text}, {"property_id", type text}, {"guest_id", type text}, {"submitted_date", type date}, {"cleanliness_rating", Int64.Type}, {"staff_service_rating", Int64.Type}, {"room_comfort_rating", Int64.Type}, {"value_for_money_rating", Int64.Type}, {"overall_rating", type number}, {"nps_score", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

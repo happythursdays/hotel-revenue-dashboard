@@ -1,0 +1,67 @@
+table room_types
+	lineageTag: c3ff2761-61e4-46d0-aa09-0ccae17f4817
+
+	column room_type_id
+		dataType: string
+		lineageTag: b9676c55-284e-49a8-8904-e0fe98af58d1
+		summarizeBy: none
+		sourceColumn: room_type_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_type_name
+		dataType: string
+		lineageTag: 7732090b-0449-4803-8b3b-6f7d16d7350a
+		summarizeBy: none
+		sourceColumn: room_type_name
+		sortByColumn: base_rack_rate_gbp
+
+		annotation SummarizationSetBy = Automatic
+
+	column bed_configuration
+		dataType: string
+		lineageTag: 6462c47e-89d2-4719-bcb5-e9fcfbc34e23
+		summarizeBy: none
+		sourceColumn: bed_configuration
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_occupancy
+		dataType: int64
+		formatString: 0
+		lineageTag: f952f7e2-4386-41f3-ba58-0c2c6d555cbf
+		summarizeBy: none
+		sourceColumn: max_occupancy
+
+		annotation SummarizationSetBy = Automatic
+
+	column room_size_sqm
+		dataType: int64
+		formatString: 0
+		lineageTag: 15c8f36d-3825-463d-95c7-dcf73dfcfda3
+		summarizeBy: none
+		sourceColumn: room_size_sqm
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_rack_rate_gbp
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b57c9ae-bdf8-4f00-8a29-5b7e6efef5b3
+		summarizeBy: none
+		sourceColumn: base_rack_rate_gbp
+
+		annotation SummarizationSetBy = Automatic
+
+	partition room_types = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "room_types.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"room_type_id", type text}, {"room_type_name", type text}, {"bed_configuration", type text}, {"max_occupancy", Int64.Type}, {"room_size_sqm", Int64.Type}, {"base_rack_rate_gbp", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

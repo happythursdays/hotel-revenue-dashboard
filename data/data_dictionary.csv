@@ -1,0 +1,61 @@
+file_name,column_name,data_type,description
+properties.csv,property_id,String (PK),Unique hotel property identifier (HTL-01 to HTL-06)
+properties.csv,property_name,String,Official hotel property name
+properties.csv,brand_tier,String,"Hotel positioning segment (Luxury, Luxury Resort, Upper Upscale, Upscale, Midscale)"
+properties.csv,city,String,UK city or destination
+properties.csv,region,String,UK geographic region
+properties.csv,total_rooms,Integer,Total available physical guest rooms per night (capacity denominator for Occupancy & RevPAR)
+properties.csv,has_spa,String (Yes/No),Indicates whether property operates an on-site spa & wellness center
+properties.csv,has_conference_center,String (Yes/No),Indicates whether property has MICE/conference facilities
+properties.csv,opened_year,Integer,Year property opened or joined portfolio
+room_types.csv,room_type_id,String (PK),Unique room category code (RM-STD to RM-STE)
+room_types.csv,room_type_name,String,Commercial room category name
+room_types.csv,bed_configuration,String,Bed layout specification
+room_types.csv,max_occupancy,Integer,Maximum permitted guests in room
+room_types.csv,room_size_sqm,Integer,Floor area in square meters
+room_types.csv,base_rack_rate_gbp,Float,Standard base nightly rate before property/seasonal multipliers in GBP
+guests.csv,guest_id,String (PK),Unique guest profile ID (GST-00001 to GST-01400)
+guests.csv,guest_name,String,Guest full name
+guests.csv,nationality,String,Guest country of residence (~1.2% missing values for cleaning practice)
+guests.csv,loyalty_tier,String,"Hotel loyalty program status (Non-Member, Silver, Gold, Platinum)"
+guests.csv,is_corporate_account,String (Yes/No),Flags guests linked to a negotiated corporate travel account
+guests.csv,member_since,Date (YYYY-MM-DD),Date guest profile was created
+reservations.csv,reservation_id,String (PK),Unique booking confirmation ID (RES-000001 to RES-005200)
+reservations.csv,property_id,String (FK),Links to properties.csv
+reservations.csv,guest_id,String (FK),Links to guests.csv
+reservations.csv,room_type_id,String (FK),Links to room_types.csv
+reservations.csv,booking_date,Date (YYYY-MM-DD),Date reservation was made
+reservations.csv,checkin_date,Date (YYYY-MM-DD),Scheduled arrival date (Jan 2025 – Oct 2026)
+reservations.csv,checkout_date,Date (YYYY-MM-DD),Scheduled departure date
+reservations.csv,lead_time_days,Integer,Days elapsed between booking_date and checkin_date
+reservations.csv,nights_stayed,Integer,Length of stay in room nights
+reservations.csv,adults,Integer,Number of adult guests
+reservations.csv,children,Integer,Number of child guests
+reservations.csv,booking_channel,String,"Distribution channel (Direct Website, OTA - Booking.com, OTA - Expedia, Corporate GDS, etc.)"
+reservations.csv,market_segment,String,"Demand segment (Leisure Transient, Corporate Transient, Group / Conference, Weekend Getaway)"
+reservations.csv,rate_plan_code,String,"Pricing tier applied (BAR_FLEX, ADV_PURCHASE, CORP_NEG, MEMBER_SAVE)"
+reservations.csv,booking_status,String,"Final status: Checked-Out, Cancelled, or No-Show"
+reservations.csv,cancellation_date,Date (YYYY-MM-DD),Date booking was cancelled (Null if not cancelled)
+reservations.csv,adr_gbp,Float,Average Daily Rate (nightly room rate in GBP)
+reservations.csv,gross_room_revenue_gbp,Float,Total room revenue billed before OTA commissions in GBP
+reservations.csv,channel_commission_gbp,Float,Distribution/OTA commission fee deducted in GBP
+reservations.csv,net_room_revenue_gbp,Float,Net room revenue retained after channel commissions in GBP
+ancillary_spend.csv,folio_charge_id,String (PK),Unique non-room guest folio charge ID
+ancillary_spend.csv,reservation_id,String (FK),Links to reservations.csv
+ancillary_spend.csv,property_id,String (FK),Links to properties.csv
+ancillary_spend.csv,guest_id,String (FK),Links to guests.csv
+ancillary_spend.csv,charge_date,Date (YYYY-MM-DD),Date ancillary service was posted to folio
+ancillary_spend.csv,revenue_center,String,"Operating department (F&B, Spa & Leisure, Transport & Parking, Front Office Upsell)"
+ancillary_spend.csv,charge_description,String,Itemized service or outlet charge
+ancillary_spend.csv,amount_gbp,Float,Ancillary charge amount in GBP (contributes to TRevPAR)
+guest_reviews.csv,review_id,String (PK),Unique post-stay survey response ID
+guest_reviews.csv,reservation_id,String (FK),Links to reservations.csv
+guest_reviews.csv,property_id,String (FK),Links to properties.csv
+guest_reviews.csv,guest_id,String (FK),Links to guests.csv
+guest_reviews.csv,submitted_date,Date (YYYY-MM-DD),Date guest submitted post-stay survey
+guest_reviews.csv,cleanliness_rating,Integer (1-5),Housekeeping & cleanliness score
+guest_reviews.csv,staff_service_rating,Integer (1-5),Hospitality & staff service score
+guest_reviews.csv,room_comfort_rating,Integer (1-5),Room amenities & comfort score
+guest_reviews.csv,value_for_money_rating,Integer (1-5),Perceived value score
+guest_reviews.csv,overall_rating,Float (1.0-5.0),Composite guest satisfaction score
+guest_reviews.csv,nps_score,Integer (0-10),"Net Promoter Score (9-10 = Promoter, 7-8 = Passive, 0-6 = Detractor)"

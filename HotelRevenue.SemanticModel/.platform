@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "HotelRevenue"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "48b42e2c-73a5-4d46-83af-f2d0c29155db"
+  }
+}

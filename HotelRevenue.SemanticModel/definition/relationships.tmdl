@@ -1,0 +1,52 @@
+relationship AutoDetected_ee7061a2-0d52-4b6d-b872-737dd804b6cb
+	fromColumn: reservations.property_id
+	toColumn: properties.property_id
+
+relationship AutoDetected_0b891d03-dbfa-4508-b939-670daccf70b8
+	fromColumn: reservations.room_type_id
+	toColumn: room_types.room_type_id
+
+relationship AutoDetected_896a7ac4-1d2c-4494-be98-cce788025d26
+	fromColumn: reservations.guest_id
+	toColumn: guests.guest_id
+
+relationship AutoDetected_b70a9507-6dbe-498f-8bc0-d5bc44bd4cd5
+	fromColumn: ancillary_spend.property_id
+	toColumn: properties.property_id
+
+relationship AutoDetected_21502a63-d71c-4194-91af-9d946f9e71f9
+	fromColumn: ancillary_spend.guest_id
+	toColumn: guests.guest_id
+
+relationship AutoDetected_e405a9ff-11cb-4328-8310-6688b281124a
+	isActive: false
+	fromColumn: ancillary_spend.reservation_id
+	toColumn: reservations.reservation_id
+
+relationship AutoDetected_3d725bbd-8f4e-4391-8245-b2ade562fc7a
+	fromColumn: guest_reviews.property_id
+	toColumn: properties.property_id
+
+relationship AutoDetected_5cace333-d1cc-4445-ac89-24abc54b5601
+	fromColumn: guest_reviews.guest_id
+	toColumn: guests.guest_id
+
+relationship AutoDetected_d13ae841-07d7-462c-9d7b-d1cec47e20b2
+	isActive: false
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: guest_reviews.reservation_id
+	toColumn: reservations.reservation_id
+
+relationship 4f29ff1d-7ba9-4503-a3fe-24ebef9725cf
+	fromColumn: reservations.checkin_date
+	toColumn: Date.Date
+
+relationship b655c3fe-7b3e-4263-85f6-41b054211c2d
+	fromColumn: ancillary_spend.charge_date
+	toColumn: Date.Date
+
+relationship 3235690a-4cfc-47e1-ac93-16e5db44ef67
+	fromColumn: guest_reviews.submitted_date
+	toColumn: Date.Date
+
