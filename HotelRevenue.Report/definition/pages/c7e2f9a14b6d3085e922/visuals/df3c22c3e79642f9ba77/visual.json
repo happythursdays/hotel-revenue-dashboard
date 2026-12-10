@@ -5,8 +5,8 @@
     "x": 20.425531914893618,
     "y": 479.51367781155017,
     "z": 3000,
-    "height": 224.68085106382981,
-    "width": 529.11854103343467,
+    "height": 224.6808510638298,
+    "width": 529.1185410334347,
     "tabOrder": 3000
   },
   "visual": {
@@ -106,6 +106,13 @@
         {
           "properties": {
             "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "showAxisTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"

@@ -24,5 +24,5 @@ table 'Revenue Stream'
 
 	partition 'Revenue Stream' = calculated
 		mode: import
-		source = DATATABLE("Stream", STRING, "Sort", INTEGER, {{"Rooms", 1}, {"Ancillary (F&B, spa, upsells, parking)", 2}})
+		source = DATATABLE("Stream", STRING, "Sort", INTEGER, {{"Rooms", 1}, {"Ancillary", 2}})
 

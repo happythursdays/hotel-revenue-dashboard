@@ -3,10 +3,10 @@
   "name": "449ce44e72ce4a8a9ca7",
   "position": {
     "x": 20.425531914893618,
-    "y": 489.24012158054711,
+    "y": 489.2401215805471,
     "z": 0,
     "height": 214.95440729483283,
-    "width": 529.11854103343467,
+    "width": 529.1185410334347,
     "tabOrder": 0
   },
   "visual": {
@@ -88,6 +88,13 @@
         {
           "properties": {
             "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "showAxisTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"

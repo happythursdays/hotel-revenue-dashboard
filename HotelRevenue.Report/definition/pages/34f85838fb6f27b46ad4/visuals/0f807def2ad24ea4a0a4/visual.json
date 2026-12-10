@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
   "name": "0f807def2ad24ea4a0a4",
   "position": {
-    "x": 632.21884498480244,
-    "y": 469.78723404255322,
+    "x": 632.2188449848024,
+    "y": 469.7872340425532,
     "z": 0,
     "height": 242.18844984802433,
     "width": 308.32826747720367,
@@ -113,6 +113,13 @@
         {
           "properties": {
             "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "showAxisTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"

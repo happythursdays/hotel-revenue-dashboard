@@ -5,8 +5,8 @@
     "x": 20.425531914893618,
     "y": 234.40729483282675,
     "z": 2000,
-    "height": 247.05167173252281,
-    "width": 920.12158054711256,
+    "height": 247.0516717325228,
+    "width": 920.1215805471126,
     "tabOrder": 2000
   },
   "visual": {
@@ -164,6 +164,13 @@
                   }
                 }
               }
+            },
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
             }
           }
         }
@@ -207,10 +214,26 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "5L"
+                  "Value": "1L"
                 }
               }
             }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "62D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.ADR"
           }
         }
       ]

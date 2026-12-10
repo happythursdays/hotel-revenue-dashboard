@@ -12,7 +12,11 @@ The report has three pages, and each one is built around a couple of questions.
 
 **Pricing & Demand** – When are we busiest, and what can we charge? An ADR heatmap by hotel and month, ADR by room type, how far ahead people book, and cancellation and no-show rates.
 
+![Pricing & Demand page](screenshots/pricing.png)
+
 **Channels & Guests** – Where do bookings come from, and are guests happy? Revenue and cancellations by booking channel, commission paid, NPS by hotel, and guest ratings broken down by category.
+
+![Channels & Guests page](screenshots/channels.png)
 
 A few things the data shows:
 
@@ -44,10 +48,12 @@ This is a **tactical** dashboard. It's for someone managing hotels week to week,
 - **Top-bar layout.** Navigation, filters and the KPI row all sit across the top, so you can answer "are we on track?" before reading anything else. I tried a left sidebar in the first mockup, and it took up space without adding anything.
 - **Most important first.** KPIs at the top, trends in the middle, breakdowns and details at the bottom. Your eye moves top-left to bottom-right in the same order the questions get more detailed.
 - **Every number has context.** Each KPI shows its change vs last year with an arrow: green when it went up, red when it went down. I tried coloring by good vs bad at first, but then a drop in cancellations and a rise in revenue were both green, and at a glance they read as the same thing. Direction-based color is quicker to scan; the arrow and the label carry the rest.
-- **Color means something.** Navy and light blue for the data, green and red only for up and down changes, and coral used sparingly as a highlight.
+- **Color means something.** Navy and light blue for the data, and green and red only for up and down changes. Nothing else gets a color, so the arrows stand out.
 - **Fixed after review.** The first version had a five-slice donut and a two-axis chart. I changed the donut to just rooms vs ancillary, and moved ADR out of the revenue chart and into the tooltip, because two axes on one chart can make a pattern look stronger than it is.
 
-The page size is 1280×720. There's also a phone layout for the Power BI mobile app.
+The page size is 1280×720. There's also a phone layout for the Power BI mobile app, with the KPIs and call-outs stacked so they read top to bottom:
+
+<img src="screenshots/mobile.png" alt="Phone layout" width="260">
 
 ## Opening it yourself
 
